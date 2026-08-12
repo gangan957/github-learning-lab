@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta
+      name="description"
+      content="一个完全离线、无第三方依赖的学习任务板。"
+    >
+    <title>学习任务板</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="task-core.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+    <header class="site-header">
+      <div class="header-content">
+        <p class="eyebrow">我的第一个 GitHub 项目</p>
+        <h1>学习任务板</h1>
+        <p class="intro">
+          记录今天要学的内容，完成一项就勾掉一项。数据只保存在当前浏览器中。
+        </p>
+        <p class="offline-badge" aria-label="本项目完全离线运行">
+          <span aria-hidden="true">●</span> 完全离线 · 无第三方依赖
+        </p>
+      </div>
+    </header>
+
+    <main id="main-content" class="app-shell" tabindex="-1">
+      <section class="panel add-panel" aria-labelledby="add-heading">
+        <h2 id="add-heading">添加学习任务</h2>
+        <form id="task-form" novalidate>
+          <label for="task-input">任务内容</label>
+          <div class="input-row">
+            <input
+              id="task-input"
+              name="task"
+              type="text"
+              maxlength="120"
+              autocomplete="off"
+              required
+              aria-describedby="input-help char-count input-error"
+              placeholder="例如：阅读 20 分钟 JavaScript 教程"
+            >
+            <button id="add-button" class="primary-button" type="submit">
+              添加任务
+            </button>
+          </div>
+          <div class="input-meta">
+            <p id="input-help">最多保存 100 项，每项不超过 120 个字符。</p>
+            <p id="char-count" aria-live="polite">0 / 120</p>
+          </div>
+          <p id="input-error" class="form-error" role="alert"></p>
+        </form>
+      </section>
+
+      <section class="panel tasks-panel" aria-labelledby="tasks-heading">
+        <div class="tasks-header">
+          <div>
+            <h2 id="tasks-heading">我的任务</h2>
+            <p id="task-count" class="task-count" aria-live="polite">
+              还没有任务
+            </p>
+          </div>
+          <button id="clear-completed" class="text-button" type="button" disabled>
+            清除已完成
+          </button>
+        </div>
+
+        <div class="filters" role="group" aria-label="筛选任务">
+          <button
+            class="filter-button is-active"
+            type="button"
+            data-filter="all"
+            aria-pressed="true"
+          >
+            全部
+          </button>
+          <button
+            class="filter-button"
+            type="button"
+            data-filter="pending"
+            aria-pressed="false"
+          >
+            待完成
+          </button>
+          <button
+            class="filter-button"
+            type="button"
+            data-filter="completed"
+            aria-pressed="false"
+          >
+            已完成
+          </button>
+        </div>
+
+        <p id="storage-notice" class="notice" role="status" hidden></p>
+        <p id="app-status" class="sr-only" role="status" aria-live="polite"></p>
+
+        <ul id="task-list" class="task-list" aria-label="学习任务列表"></ul>
+        <div id="empty-state" class="empty-state">
+          <p class="empty-title">从一个小目标开始吧。</p>
+          <p id="empty-description">添加第一项学习任务，它会显示在这里。</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>没有账号、没有云端同步、没有跟踪脚本。刷新页面后任务仍会保留。</p>
+    </footer>
+
+    <noscript>
+      <p class="noscript-warning">
+        此项目需要浏览器启用 JavaScript 才能添加和管理任务。
+      </p>
+    </noscript>
+  </body>
+</html>
