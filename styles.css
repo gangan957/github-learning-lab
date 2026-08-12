@@ -182,8 +182,10 @@ input[type="text"][aria-invalid="true"] {
 }
 
 .primary-button,
+.secondary-button,
 .filter-button,
 .text-button,
+.edit-button,
 .delete-button {
   border-radius: 10px;
   font-weight: 700;
@@ -199,6 +201,19 @@ input[type="text"][aria-invalid="true"] {
 .primary-button:hover:not(:disabled) {
   background: var(--primary-hover);
   border-color: var(--primary-hover);
+}
+
+.secondary-button {
+  padding: 0.7rem 1rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.secondary-button:hover:not(:disabled) {
+  color: var(--primary);
+  background: var(--primary-soft);
+  border-color: #9ab6ed;
 }
 
 .input-meta {
@@ -313,6 +328,11 @@ input[type="text"][aria-invalid="true"] {
   border-color: var(--border);
 }
 
+.task-item.is-editing {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+
 .task-label {
   display: flex;
   min-width: 0;
@@ -341,15 +361,35 @@ input[type="text"][aria-invalid="true"] {
   text-decoration-thickness: 2px;
 }
 
+.task-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.edit-button,
 .delete-button {
   flex: 0 0 auto;
   padding: 0.45rem 0.7rem;
-  color: var(--danger);
   background: var(--surface);
+}
+
+.edit-button {
+  color: var(--primary);
+  border: 1px solid #9ab6ed;
+}
+
+.edit-button:hover:not(:disabled) {
+  background: var(--primary-soft);
+}
+
+.delete-button {
+  color: var(--danger);
   border: 1px solid #dfb1b1;
 }
 
-.delete-button:hover {
+.delete-button:hover:not(:disabled) {
   background: var(--danger-soft);
 }
 
@@ -415,6 +455,10 @@ footer {
     width: 100%;
   }
 
+  .secondary-button {
+    width: 100%;
+  }
+
   .tasks-header {
     align-items: center;
   }
@@ -468,6 +512,7 @@ footer {
     border-color: #8c6e2c;
   }
 
+  .edit-button,
   .delete-button {
     border-color: #875159;
   }

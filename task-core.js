@@ -165,6 +165,27 @@
     });
   }
 
+  function updateTaskText(tasks, taskId, value) {
+    const validation = validateText(value);
+
+    if (!validation.valid) {
+      throw new TypeError(validation.message);
+    }
+
+    return sanitizeTasks(tasks).map(function update(candidate) {
+      if (candidate.id !== taskId) {
+        return candidate;
+      }
+
+      return {
+        id: candidate.id,
+        text: validation.text,
+        completed: candidate.completed,
+        createdAt: candidate.createdAt,
+      };
+    });
+  }
+
   function removeTask(tasks, taskId) {
     return sanitizeTasks(tasks).filter(function keep(candidate) {
       return candidate.id !== taskId;
@@ -213,6 +234,7 @@
     serializeTasks,
     deserializeTasks,
     toggleTask,
+    updateTaskText,
     removeTask,
     clearCompleted,
     filterTasks,

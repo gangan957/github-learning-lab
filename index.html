@@ -33,7 +33,7 @@
       <section class="panel add-panel" aria-labelledby="add-heading">
         <h2 id="add-heading">添加学习任务</h2>
         <form id="task-form" novalidate>
-          <label for="task-input">任务内容</label>
+          <label id="task-input-label" for="task-input">任务内容</label>
           <div class="input-row">
             <input
               id="task-input"
@@ -47,6 +47,14 @@
             >
             <button id="add-button" class="primary-button" type="submit">
               添加任务
+            </button>
+            <button
+              id="cancel-edit"
+              class="secondary-button"
+              type="button"
+              hidden
+            >
+              取消编辑
             </button>
           </div>
           <div class="input-meta">

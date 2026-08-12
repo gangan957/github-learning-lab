@@ -20,6 +20,7 @@ const requiredFiles = [
   "LICENSE",
   "tests/core.test.js",
   "tests/browser-tests.html",
+  "tests/browser-tests.js",
   "scripts/serve.js",
 ];
 
@@ -45,6 +46,49 @@ for (const relativePath of requiredFiles) {
     pass(`存在 ${relativePath}`);
   } else {
     fail(`缺少 ${relativePath}`);
+  }
+}
+
+const syntaxFiles = [
+  "task-core.js",
+  "app.js",
+  "tests/browser-tests.js",
+  "scripts/serve.js",
+  "scripts/verify.js",
+];
+for (const relativePath of syntaxFiles) {
+  if (!fs.existsSync(path.join(root, relativePath))) continue;
+  const result = spawnSync(
+    process.execPath,
+    ["--check", path.join(root, relativePath)],
+    { cwd: root, encoding: "utf8", stdio: "pipe" },
+  );
+  if (result.status === 0) {
+    pass(`${relativePath} 通过 JavaScript 语法检查`);
+  } else {
+    fail(`${relativePath} 未通过 JavaScript 语法检查`);
+    if (result.stderr.trim()) console.error(result.stderr.trim());
+  }
+}
+
+if (
+  fs.existsSync(path.join(root, "task-core.js")) &&
+  fs.existsSync(path.join(root, "app.js"))
+) {
+  let editApiIsExported = false;
+  try {
+    const core = require(path.join(root, "task-core.js"));
+    editApiIsExported = typeof core.updateTaskText === "function";
+  } catch (error) {
+    fail(`无法载入 task-core.js 检查编辑 API：${error.message}`);
+  }
+
+  const appUsesEditApi = /\bcore\.updateTaskText\s*\(/.test(read("app.js"));
+  if (editApiIsExported && appUsesEditApi) {
+    pass("编辑核心 API 已导出且 app.js 已接线（静态检查，非 DOM 端到端测试）");
+  } else {
+    if (!editApiIsExported) fail("task-core.js 未导出 updateTaskText");
+    if (!appUsesEditApi) fail("app.js 未调用 core.updateTaskText");
   }
 }
 

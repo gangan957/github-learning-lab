@@ -12,7 +12,7 @@
 
 一次 **commit（提交）** 是一组有说明的历史快照。这个项目按“骨架 → 功能 → 测试 → 文档”拆分提交；这样如果某一步出错，可以准确看到变化来自哪里，而不是面对一个无法解释的大提交。
 
-**branch（分支）** 是从某个提交延伸出的独立改动路线。第一次练习先保持 `main` 简单清晰。下一次可创建 `feature/edit-task` 分支开发编辑功能，验证完成后再合并。
+**branch（分支）** 是从某个提交延伸出的独立改动路线。第一次发布先保持 `main` 简单清晰；这次已经从 `main` 创建本地 `feature/edit-task` 分支，在其中开发“编辑任务”而不影响已发布的主线。记录这段笔记时，该分支尚未合并回 `main`，也尚未推送到 GitHub。
 
 **remote（远程地址）** 是本地仓库与 GitHub 仓库之间的命名连接，常用名称是 `origin`。本项目在本地阶段故意不配置 remote；获得公开发布授权后，才将 `origin` 设置为 `https://github.com/gangan957/github-learning-lab.git`。
 
@@ -67,6 +67,15 @@ git status
 
 第一条显示每个阶段的 commit；第二条显示工作区相对最后一次 commit 是否有未记录变化。首次发布前已确认没有密钥、缓存和个人信息；发布后还核对了 `main` 对 `origin/main` 的跟踪状态。
 
+在当前功能分支上，还可以运行：
+
+```powershell
+git diff main...feature/edit-task
+git log --oneline --decorate --graph --all
+```
+
+第一条用于阅读功能分支相对 `main` 的代码差异；第二条把各分支的提交关系画成简洁历史图。它们都是只读命令，不会合并或推送内容。本次在分支内完成自动测试和浏览器验收，并把编辑功能整理为一条本地 commit；合并、推送或创建 Pull Request 都是后续单独步骤，其中 GitHub 外部操作仍需明确授权。
+
 ## 下一项练习
 
-在本地创建 `feature/edit-task` 分支，为任务增加编辑按钮；补充测试后合并回 `main`。这会把 branch、commit 和合并从概念变成一次真实操作。之后再考虑在明确授权下发布到 GitHub，并用一个 Issue 记录下一项功能。
+`feature/edit-task` 的本地验证和 commit 完成后，可先阅读它相对 `main` 的差异。之后的练习可以为任务添加截止日期和排序；如要把功能分支推送到 GitHub、创建 Pull Request 或合并到 `main`，先准确确认目标和变化范围，再获得明确授权。
