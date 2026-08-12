@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>学习任务板：浏览器测试</title>
+    <style>
+      body { max-width: 48rem; margin: 2rem auto; padding: 0 1rem; font: 16px/1.6 system-ui, sans-serif; }
+      .pass { color: #087f5b; }
+      .fail { color: #c92a2a; }
+      code { background: #f1f3f5; padding: 0.1rem 0.3rem; }
+    </style>
+    <script src="../task-core.js"></script>
+  </head>
+  <body>
+    <h1>浏览器离线测试</h1>
+    <p>此页不访问网络，只验证 <code>task-core.js</code> 的核心行为。</p>
+    <ol id="results"></ol>
+    <p id="summary" role="status" aria-live="polite"></p>
+    <script>
+      "use strict";
+      const cases = [
+        ["空白任务被拒绝", () => TaskCore.validateText("   ").valid === false],
+        ["文本会裁剪空格", () => TaskCore.createTask("  学习  ", "1", 1).text === "学习"],
+        ["新任务默认未完成", () => TaskCore.createTask("学习", "1", 1).completed === false],
+        ["完成状态可以切换", () => TaskCore.toggleTask([TaskCore.createTask("学习", "1", 1)], "1")[0].completed],
+        ["损坏数据安全回退", () => TaskCore.deserializeTasks("bad-json").tasks.length === 0],
+      ];
+      let passed = 0;
+      const results = document.querySelector("#results");
+      for (const [name, check] of cases) {
+        const item = document.createElement("li");
+        let ok = false;
+        try { ok = check() === true; } catch (_error) { ok = false; }
+        item.className = ok ? "pass" : "fail";
+        item.textContent = `${ok ? "通过" : "失败"}：${name}`;
+        results.append(item);
+        if (ok) passed += 1;
+      }
+      const summary = document.querySelector("#summary");
+      summary.className = passed === cases.length ? "pass" : "fail";
+      summary.textContent = `结果：${passed} / ${cases.length} 项通过。`;
+    </script>
+  </body>
+</html>
