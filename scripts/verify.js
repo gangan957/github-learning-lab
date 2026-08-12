@@ -15,6 +15,7 @@ const requiredFiles = [
   "PROJECT_EVALUATION.md",
   "ENVIRONMENT_REPORT.md",
   "open-source-review/SECURITY_REVIEW.md",
+  "open-source-review/RUN_REPORT.md",
   ".gitignore",
   "LICENSE",
   "tests/core.test.js",

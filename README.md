@@ -31,7 +31,8 @@ github-learning-lab/
 ├── PROJECT_EVALUATION.md        # 5 个开源候选项目评估
 ├── ENVIRONMENT_REPORT.md        # 本机环境检查结果
 ├── open-source-review/
-│   └── SECURITY_REVIEW.md       # 推荐开源项目的运行前审查
+│   ├── SECURITY_REVIEW.md       # 推荐开源项目的安全审查
+│   └── RUN_REPORT.md            # 固定提交的本地运行证据
 ├── LEARNING_NOTES.md            # Git/GitHub 实战笔记
 ├── .gitignore
 └── LICENSE
@@ -96,4 +97,3 @@ node .\tests\core.test.js
 - 导入、导出本地 JSON 数据
 - 深色/浅色主题切换
 - 建立功能分支并通过 Pull Request 合并
-
