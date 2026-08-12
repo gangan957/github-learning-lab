@@ -14,14 +14,14 @@
 
 **branch（分支）** 是从某个提交延伸出的独立改动路线。第一次练习先保持 `main` 简单清晰。下一次可创建 `feature/edit-task` 分支开发编辑功能，验证完成后再合并。
 
-**remote（远程地址）** 是本地仓库与 GitHub 仓库之间的命名连接，常用名称是 `origin`。目前故意不配置 remote，因为创建 GitHub 仓库和推送属于外部操作，必须先得到明确授权。
+**remote（远程地址）** 是本地仓库与 GitHub 仓库之间的命名连接，常用名称是 `origin`。本项目在本地阶段故意不配置 remote；获得公开发布授权后，才将 `origin` 设置为 `https://github.com/gangan957/github-learning-lab.git`。
 
 ## Clone、fork、pull 与 push
 
 - `clone`：把一个现有仓库和它的历史复制到本机。本次得到授权后，对 `50projects50days` 使用了浅层、稀疏 clone，只取运行 `hoverboard` 需要的范围，并放入主项目忽略的隔离目录。
 - `fork`：在 GitHub 上把别人的仓库建立为自己账号下的副本，通常为了贡献；它是外部写操作，本次不会擅自执行。
-- `pull`：把 remote 上的新提交取回并整合到当前分支。自己的远程仓库建立后才有实际对象可拉取。
-- `push`：把本地提交上传到 remote。发布阶段会先说明仓库名称、可见性和将上传的提交，再等待确认。
+- `pull`：把 remote 上的新提交取回并整合到当前分支。现在 `origin/main` 已存在，后续可在其他电脑 clone 后用 pull 同步。
+- `push`：把本地提交上传到 remote。本次先准确说明仓库名称、公开可见性和上传范围，得到确认后才把 `main` 推送到 GitHub。
 
 ## Issue 与 Pull Request
 
@@ -65,7 +65,7 @@ git log --oneline --decorate
 git status
 ```
 
-第一条显示每个阶段的 commit；第二条显示工作区相对最后一次 commit 是否有未记录变化。发布前还应确认没有 remote、密钥、缓存和个人信息。
+第一条显示每个阶段的 commit；第二条显示工作区相对最后一次 commit 是否有未记录变化。首次发布前已确认没有密钥、缓存和个人信息；发布后还核对了 `main` 对 `origin/main` 的跟踪状态。
 
 ## 下一项练习
 
