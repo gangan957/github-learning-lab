@@ -6,8 +6,11 @@
 
   const elements = {
     form: document.querySelector("#task-form"),
+    addHeading: document.querySelector("#add-heading"),
+    inputLabel: document.querySelector("#task-input-label"),
     input: document.querySelector("#task-input"),
     addButton: document.querySelector("#add-button"),
+    cancelEdit: document.querySelector("#cancel-edit"),
     inputError: document.querySelector("#input-error"),
     charCount: document.querySelector("#char-count"),
     taskCount: document.querySelector("#task-count"),
@@ -26,6 +29,8 @@
   let fallbackIdCounter = 0;
   let clearConfirmationPending = false;
   let clearConfirmationTimer = null;
+  let editingTaskId = null;
+  let addDraft = "";
 
   function showFatalError() {
     elements.input.disabled = true;
@@ -127,20 +132,79 @@
     return `共 ${tasks.length} 项，待完成 ${pending} 项`;
   }
 
+  function findTask(taskId) {
+    return tasks.find(function matches(candidate) {
+      return candidate.id === taskId;
+    });
+  }
+
+  function updateFormMode() {
+    const isEditing = editingTaskId !== null;
+    elements.addHeading.textContent = isEditing
+      ? "编辑学习任务"
+      : "添加学习任务";
+    elements.inputLabel.textContent = isEditing ? "新的任务内容" : "任务内容";
+    elements.addButton.textContent = isEditing ? "保存修改" : "添加任务";
+    elements.cancelEdit.hidden = !isEditing;
+    elements.input.placeholder = isEditing
+      ? "修改当前任务内容"
+      : "例如：阅读 20 分钟 JavaScript 教程";
+  }
+
+  function finishEditing(message) {
+    const restoredDraft = addDraft;
+    editingTaskId = null;
+    addDraft = "";
+    elements.input.value = restoredDraft;
+    setInputError("");
+    updateFormMode();
+    updateCharacterCount();
+    render();
+    elements.input.focus();
+    announce(message);
+  }
+
+  function startEditing(task) {
+    if (editingTaskId !== null) {
+      const message = "请先保存或取消当前编辑，再编辑另一项任务。";
+      setInputError(message);
+      elements.input.focus();
+      announce(message);
+      return;
+    }
+
+    addDraft = elements.input.value;
+    editingTaskId = task.id;
+    elements.input.value = task.text;
+    setInputError("");
+    updateFormMode();
+    updateCharacterCount();
+    render();
+    elements.input.focus();
+    elements.input.select();
+    announce(`正在编辑任务：${task.text}`);
+  }
+
   function createTaskElement(task) {
     const item = document.createElement("li");
     const label = document.createElement("label");
     const checkbox = document.createElement("input");
     const text = document.createElement("span");
+    const actions = document.createElement("div");
+    const editButton = document.createElement("button");
     const deleteButton = document.createElement("button");
 
     item.className = task.completed ? "task-item is-completed" : "task-item";
+    if (task.id === editingTaskId) {
+      item.classList.add("is-editing");
+    }
 
     label.className = "task-label";
 
     checkbox.className = "task-checkbox";
     checkbox.type = "checkbox";
     checkbox.checked = task.completed;
+    checkbox.disabled = editingTaskId !== null;
     checkbox.addEventListener("change", function handleToggle() {
       tasks = core.toggleTask(tasks, task.id);
       saveTasks();
@@ -151,19 +215,38 @@
     text.className = "task-text";
     text.textContent = task.text;
 
+    actions.className = "task-actions";
+
+    editButton.className = "edit-button";
+    editButton.type = "button";
+    editButton.textContent = task.id === editingTaskId ? "正在编辑" : "编辑";
+    editButton.disabled = task.id === editingTaskId;
+    editButton.setAttribute("aria-label", `编辑任务：${task.text}`);
+    editButton.addEventListener("click", function handleEdit() {
+      startEditing(task);
+    });
+
     deleteButton.className = "delete-button";
     deleteButton.type = "button";
     deleteButton.textContent = "删除";
+    deleteButton.disabled = editingTaskId !== null;
     deleteButton.setAttribute("aria-label", `删除任务：${task.text}`);
     deleteButton.addEventListener("click", function handleDelete() {
+      if (editingTaskId !== null) {
+        announce("请先保存或取消当前编辑，再删除任务。");
+        elements.input.focus();
+        return;
+      }
+
       tasks = core.removeTask(tasks, task.id);
       saveTasks();
       render();
-      announce("任务已删除。" );
+      announce("任务已删除。");
     });
 
     label.append(checkbox, text);
-    item.append(label, deleteButton);
+    actions.append(editButton, deleteButton);
+    item.append(label, actions);
     return item;
   }
 
@@ -172,6 +255,7 @@
       const isActive = button.dataset.filter === activeFilter;
       button.classList.toggle("is-active", isActive);
       button.setAttribute("aria-pressed", String(isActive));
+      button.disabled = editingTaskId !== null;
     }
   }
 
@@ -210,10 +294,13 @@
 
     elements.taskList.replaceChildren(fragment);
     elements.taskCount.textContent = describeTaskCount();
-    elements.clearCompleted.disabled = !tasks.some(function isCompleted(task) {
+    const hasCompletedTask = tasks.some(function isCompleted(task) {
       return task.completed;
     });
-    elements.addButton.disabled = tasks.length >= core.MAX_TASKS;
+    elements.clearCompleted.disabled =
+      editingTaskId !== null || !hasCompletedTask;
+    elements.addButton.disabled =
+      editingTaskId === null && tasks.length >= core.MAX_TASKS;
     updateFilterButtons();
     updateEmptyState(visibleTasks);
   }
@@ -222,7 +309,7 @@
     event.preventDefault();
     setInputError("");
 
-    if (tasks.length >= core.MAX_TASKS) {
+    if (editingTaskId === null && tasks.length >= core.MAX_TASKS) {
       setInputError(`最多只能保存 ${core.MAX_TASKS} 项任务，请先删除一项。`);
       elements.input.focus();
       return;
@@ -232,6 +319,33 @@
     if (!validation.valid) {
       setInputError(validation.message);
       elements.input.focus();
+      return;
+    }
+
+    if (editingTaskId !== null) {
+      const currentTask = findTask(editingTaskId);
+      if (!currentTask) {
+        finishEditing("原任务已不存在，已退出编辑。未提交的新增草稿已经恢复。");
+        return;
+      }
+
+      if (validation.text === currentTask.text) {
+        finishEditing("任务内容没有改变。未提交的新增草稿已经恢复。");
+        return;
+      }
+
+      try {
+        tasks = core.updateTaskText(tasks, editingTaskId, validation.text);
+        saveTasks();
+        finishEditing("任务修改已保存。未提交的新增草稿已经恢复。");
+      } catch (error) {
+        const message =
+          error instanceof TypeError
+            ? error.message
+            : "任务未能修改，请检查内容后重试。";
+        setInputError(message);
+        elements.input.focus();
+      }
       return;
     }
 
@@ -247,9 +361,22 @@
       updateCharacterCount();
       render();
       elements.input.focus();
-      announce("任务已添加。" );
+      announce("任务已添加。");
     } catch (_error) {
-      setInputError("任务未能添加，请检查内容后重试。" );
+      setInputError("任务未能添加，请检查内容后重试。");
+    }
+  });
+
+  elements.form.addEventListener("keydown", function handleEditKeys(event) {
+    if (event.key === "Escape" && editingTaskId !== null) {
+      event.preventDefault();
+      finishEditing("已取消编辑。未提交的新增草稿已经恢复。");
+    }
+  });
+
+  elements.cancelEdit.addEventListener("click", function handleCancelEdit() {
+    if (editingTaskId !== null) {
+      finishEditing("已取消编辑。未提交的新增草稿已经恢复。");
     }
   });
 
@@ -274,6 +401,12 @@
   }
 
   elements.clearCompleted.addEventListener("click", function handleClear() {
+    if (editingTaskId !== null) {
+      announce("请先保存或取消当前编辑，再清除任务。");
+      elements.input.focus();
+      return;
+    }
+
     const completedCount = tasks.length - core.countPending(tasks);
     if (completedCount === 0) {
       return;
@@ -298,6 +431,7 @@
   });
 
   loadTasks();
+  updateFormMode();
   updateCharacterCount();
   render();
 })();
